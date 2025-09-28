@@ -3,6 +3,12 @@ from django.db import models
 from django.conf import settings
 
 class Department(models.Model):
+    workspace = models.ForeignKey(
+        "Workspace",
+        on_delete=models.CASCADE,
+        related_name="departments",
+        null=True, blank=True
+    )
     name = models.CharField(max_length=100, unique=True)
     code = models.CharField(
         max_length=20,
@@ -36,12 +42,22 @@ class Department(models.Model):
 
     class Meta:
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workspace", "name"],
+                name="uq_department_workspace_name",
+            ),
+            models.UniqueConstraint(
+                fields=["workspace", "code"],
+                name="uq_department_workspace_code",
+            ),
+        ]
 
     def __str__(self):
         return self.name
 
 
-class Company(models.Model):
+class Workspace(models.Model):
     name = models.CharField(
         max_length=150,
         unique=True,
@@ -54,12 +70,12 @@ class Company(models.Model):
     )
     timezone = models.CharField(
         max_length=64,
-        default="UTC",
+        default="Europe/Sarajevo",
         help_text="IANA timezone, e.g., Europe/Sarajevo"
     )
     locale = models.CharField(
         max_length=10,
-        default="en-US",
+        default="bs-BA",
         help_text="BCP 47 language tag, e.g., bs-BA"
     )
     is_active = models.BooleanField(default=True)
